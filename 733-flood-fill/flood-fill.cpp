@@ -1,26 +1,21 @@
 class Solution {
-private:
-    void dfs(int row,int col,vector<vector<int>>& ans,vector<vector<int>>& image,int color,int delrow[],int delcol[],int inicolor){
-        int n = image.size();
-        int m = image[0].size();
-        ans[row][col]=color;
-        for(int i=0;i<4;i++){
-            int neighrow = row + delrow[i];
-            int neighcol = col+ delcol[i];
-            if(neighrow>=0 && neighrow<n && neighcol>=0 && neighcol<m && image[neighrow][neighcol]==inicolor && ans[neighrow][neighcol] != color){
-                dfs(neighrow,neighcol,ans,image,color,delrow,delcol,inicolor);
-            }
-        }
-    }
 public:
+    void dfs(int row,int col,int oldcolor,vector<vector<int>>& image,int color){
+        int m = image.size();
+        int n = image[0].size();
+        if(row<0 || row>=m || col<0 || col>=n || image[row][col] != oldcolor){
+            return ;
+        }
+        image[row][col]=color;
+        dfs(row-1,col,oldcolor,image,color);
+        dfs(row,col+1,oldcolor,image,color);
+        dfs(row+1,col,oldcolor,image,color);
+        dfs(row,col-1,oldcolor,image,color);
+    }
     vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
-        int n = image.size();
-        int m = image[0].size();
-        int inicolor = image[sr][sc];
-        int delrow[]={-1,0,1,0};
-        int delcol[]={0,1,0,-1};
-        vector<vector<int>> ans = image;
-        dfs(sr,sc,ans,image,color,delrow,delcol,inicolor);
-        return ans;
+        int oldcolor = image[sr][sc];
+        if(oldcolor == color) return image;
+        dfs(sr,sc,oldcolor,image,color);
+        return image;
     }
 };
